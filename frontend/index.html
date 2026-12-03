@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authbase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+  <link href="./public/styles.css" rel="stylesheet">
+  <script defer src="./src/scripts/logic.js"></script>
+</head>
+<body id="top" class="min-h-dvh overflow-x-clip bg-canvas text-ink antialiased">
+  <a
+    href="#main-content"
+    class="sr-only left-[1px] top-[1px] focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:border-2 focus:border-ink focus:bg-surface-dark focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-canvas focus:shadow-nb focus:outline-none"
+  >
+    Skip to main content
+  </a>
+
+  <header
+    data-navbar
+    data-auth-state="logged-out"
+    data-scrolled="false"
+    class="sticky top-0 z-40 w-full px-4 pt-4 sm:px-6 lg:px-8"
+  >
+    <div class="relative mx-auto max-w-6xl">
+      <nav
+        aria-label="Primary navigation"
+        class="flex items-center justify-between gap-4 rounded-xl border-2 border-ink bg-canvas px-4 py-2.5 shadow-nb-lg sm:px-6"
+      >
+        <a
+          href="#top"
+          class="inline-flex min-h-[44px] shrink-0 items-center gap-3 rounded-lg pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+        >
+          <img
+            src="./src/logo-orbit.svg"
+            alt=""
+            width="36"
+            height="36"
+            aria-hidden="true"
+            class="h-9 w-9 shrink-0 rounded-lg"
+          >
+          <span class="font-heading text-xl font-semibold tracking-tight text-ink">
+            Authbase
+          </span>
+        </a>
+
+        <!-- Desktop / Tablet Navigation -->
+        <div class="hidden items-center gap-3 md:flex">
+          <a
+            href="#about"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-lg border-2 border-transparent px-4 py-2 text-[15px] font-medium text-ink transition-all duration-150 hover:border-ink hover:bg-canvas hover:shadow-nb-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            About
+          </a>
+          <a
+            href="#login"
+            data-auth-only="logged-out"
+            data-nav-action="login"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-lg border-2 border-ink bg-canvas px-4 py-2 text-[15px] font-semibold text-ink shadow-nb transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-surface-dark hover:text-canvas hover:shadow-nb-lg active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            Login
+          </a>
+          <a
+            href="#signup"
+            data-auth-only="logged-out"
+            data-nav-action="signup"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-lg border-2 border-ink bg-accent px-5 py-2 text-[15px] font-semibold text-ink shadow-nb transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-nb-lg active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            Sign up
+          </a>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav-menu"
+          aria-label="Open navigation menu"
+          class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border-2 border-ink bg-canvas text-ink shadow-nb transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-nb-lg active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas md:hidden"
+        >
+          <svg
+            data-menu-icon="open"
+            aria-hidden="true"
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.25"
+            stroke-linecap="round"
+          >
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+          <svg
+            data-menu-icon="close"
+            hidden
+            aria-hidden="true"
+            class="hidden h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.25"
+            stroke-linecap="round"
+          >
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </nav>
+
+      <!-- Mobile Navigation Menu Overlay -->
+      <div
+        id="mobile-nav-menu"
+        hidden
+        class="absolute inset-x-0 top-full z-50 mt-3 rounded-xl border-2 border-ink bg-canvas p-4 shadow-nb-lg md:hidden"
+      >
+        <div class="flex flex-col gap-3">
+          <a
+            href="#about"
+            class="flex min-h-[44px] w-full items-center justify-center rounded-lg border-2 border-transparent bg-canvas px-4 py-2.5 text-[15px] font-medium text-ink transition-all duration-150 hover:border-ink hover:shadow-nb-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            About
+          </a>
+          <a
+            href="#login"
+            data-auth-only="logged-out"
+            data-nav-action="login"
+            class="flex min-h-[44px] w-full items-center justify-center rounded-lg border-2 border-ink bg-canvas px-4 py-2.5 text-[15px] font-semibold text-ink shadow-nb transition-all duration-150 hover:bg-surface-dark hover:text-canvas active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            Login
+          </a>
+          <a
+            href="#signup"
+            data-auth-only="logged-out"
+            data-nav-action="signup"
+            class="flex min-h-[44px] w-full items-center justify-center rounded-lg border-2 border-ink bg-accent px-4 py-2.5 text-[15px] font-semibold text-ink shadow-nb transition-all duration-150 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            Sign up
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="focus:outline-none">
+    <section
+      aria-labelledby="hero-heading"
+      class="hero-dot-grid w-full px-4 pt-4 pb-12 sm:px-6 sm:pb-16 lg:px-8 lg:pb-20"
+    >
+      <div class="mx-auto max-w-6xl">
+        <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-12">
+          <div class="min-w-0 space-y-5 lg:space-y-6">
+            <div class="flex justify-center lg:justify-start">
+              <span class="inline-block -rotate-3 rounded-lg border-2 border-ink bg-accent px-3 py-1 text-xs font-semibold tracking-wide text-ink shadow-nb-lg">
+                OIDC compliant
+              </span>
+            </div>
+
+            <h1
+              id="hero-heading"
+              class="hero-enter-heading text-center font-heading text-3xl leading-[1.15] font-semibold tracking-tight text-ink sm:text-5xl lg:text-left lg:text-[3.375rem] [text-wrap:balance]"
+            >
+              Authentication simplified with
+              <span class="relative inline-block whitespace-nowrap">Authbase<span aria-hidden="true" class="absolute inset-x-0 -bottom-1 h-[6px] bg-accent"></span></span>
+            </h1>
+
+            <p class="hero-enter-subtitle max-w-lg text-left text-[15px] leading-relaxed font-normal text-surface-dark sm:text-base">
+              A developer-first OIDC authentication server that lets applications securely authenticate users.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-start gap-4 pt-1">
+              <a
+                href="#signup"
+                class="inline-flex min-h-[44px] items-center justify-center rounded-lg border-2 border-ink bg-accent px-5 py-2.5 text-[15px] font-semibold text-ink shadow-nb-lg transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+              >
+                Get started
+              </a>
+              <button
+                type="button"
+                class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg border-2 border-ink bg-canvas px-5 py-2.5 text-[15px] font-semibold text-ink shadow-nb-lg transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-surface-dark hover:text-canvas active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+              >
+                Read the docs
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="hero-animation-slot"
+            class="flex min-w-0 w-full items-center justify-center"
+          >
+            <div
+              role="img"
+              aria-label="Authbase central OIDC authentication server orbited by User, Key, Shield-check, and App-window cards"
+              class="orbit-stage relative mx-auto aspect-square w-full max-w-[272px] select-none sm:max-w-[340px] lg:max-w-[380px]"
+            >
+              <!-- Outer Circle (84%): App-window card (dark) -->
+              <div
+                data-orbit="app"
+                style="--orbit-start: 215deg;"
+                class="orbit-ring h-[84%] w-[84%]"
+              >
+                <div class="orbit-node-anchor">
+                  <div
+                    title="Application"
+                    class="orbit-node flex h-8 w-8 items-center justify-center rounded-lg border-2 border-ink bg-surface-dark text-canvas shadow-nb-sm"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="h-4 w-4"
+                    >
+                      <rect x="3" y="4" width="18" height="16" rx="2"/>
+                      <line x1="3" y1="9" x2="21" y2="9"/>
+                      <path d="M9 14l-2 2 2 2"/>
+                      <path d="M15 14l2 2-2 2"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Middle Circle (65%): Key card (dark #0E1A24 + cyan border + white icon) -->
+              <div
+                data-orbit="key"
+                style="--orbit-start: 125deg;"
+                class="orbit-ring h-[65%] w-[65%]"
+              >
+                <div class="orbit-node-anchor">
+                  <div
+                    title="Token"
+                    class="orbit-node flex h-8 w-8 items-center justify-center rounded-lg border-2 border-accent bg-surface-dark text-canvas shadow-nb-sm"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="h-4 w-4"
+                    >
+                      <circle cx="7.5" cy="15.5" r="4.5"/>
+                      <path d="M11 12l9-9"/>
+                      <path d="M17 6l3 3"/>
+                      <path d="M14.5 8.5l2.5 2.5"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Middle Circle (65%): Shield-check card (white) -->
+              <div
+                data-orbit="shield"
+                style="--orbit-start: 305deg;"
+                class="orbit-ring h-[65%] w-[65%]"
+              >
+                <div class="orbit-node-anchor">
+                  <div
+                    title="Authorization"
+                    class="orbit-node flex h-8 w-8 items-center justify-center rounded-lg border-2 border-ink bg-canvas text-ink shadow-nb-sm"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="h-4 w-4"
+                    >
+                      <path d="M12 3l7 3v5c0 4.8-3 8.8-7 10-4-1.2-7-5.2-7-10V6l7-3z"/>
+                      <path d="M9.5 12l1.8 1.8 3.5-3.6"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Inner Circle (46%): User card (white) -->
+              <div
+                data-orbit="user"
+                style="--orbit-start: 25deg;"
+                class="orbit-ring h-[46%] w-[46%]"
+              >
+                <div class="orbit-node-anchor">
+                  <div
+                    title="User"
+                    class="orbit-node flex h-8 w-8 items-center justify-center rounded-lg border-2 border-ink bg-canvas text-ink shadow-nb-sm"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="h-4 w-4"
+                    >
+                      <circle cx="12" cy="8" r="3.5"/>
+                      <path d="M5 19.5c.8-3.2 3.4-5 7-5s6.2 1.8 7 5"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Central Lock Core: 72px circular #05080B core, 3px cyan border, white lock icon -->
+              <div
+                data-orbit-core
+                class="absolute top-1/2 left-1/2 flex h-[72px] w-[72px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-accent bg-ink text-canvas shadow-nb"
+              >
+                <svg
+                  aria-hidden="true"
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="h-7 w-7"
+                >
+                  <rect x="5" y="11" width="14" height="10" rx="2"/>
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
