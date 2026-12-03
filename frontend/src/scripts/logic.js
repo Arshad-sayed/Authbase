@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  document.documentElement.classList.add("js");
+
   const DESKTOP_MEDIA_QUERY = "(min-width: 768px)";
   const AUTH_STATES = Object.freeze({
     LOGGED_IN: "logged-in",
@@ -210,6 +212,79 @@
       openMobileMenu: () => openMobileMenu(false),
       closeMobileMenu: () => closeMobileMenu(false),
       toggleMobileMenu: () => toggleMobileMenu(),
+    });
+
+    initHowItWorksTitle();
+    initAboutFlipCard();
+  }
+
+  /**
+   * Trigger the "How it works?" word drop-and-pop animation once when visible.
+   */
+  function initHowItWorksTitle() {
+    const heading = document.querySelector(".hiw-heading");
+    if (!heading) return;
+
+    if (!("IntersectionObserver" in window)) {
+      heading.classList.add("is-visible");
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            heading.classList.add("is-visible");
+            obs.unobserve(heading);
+          }
+        });
+      },
+      { threshold: 0.4 }
+    );
+
+    observer.observe(heading);
+  }
+
+  /**
+   * Flip card interaction with a one-time 4.5s auto-flip cancelled on user input.
+   */
+  function initAboutFlipCard() {
+    const card = document.getElementById("about-flip-card");
+    if (!card) return;
+
+    let userInteracted = false;
+
+    function toggleFlip() {
+      const flipped = card.classList.toggle("on");
+      card.setAttribute("aria-pressed", String(flipped));
+    }
+
+    function cancelAutoFlip() {
+      if (!userInteracted) {
+        userInteracted = true;
+        clearTimeout(autoFlipTimer);
+      }
+    }
+
+    // Auto-flip to back once after 4.5s unless the visitor has interacted
+    const autoFlipTimer = window.setTimeout(() => {
+      if (!userInteracted && !card.classList.contains("on")) {
+        card.classList.add("on");
+        card.setAttribute("aria-pressed", "true");
+      }
+    }, 4500);
+
+    card.addEventListener("click", () => {
+      cancelAutoFlip();
+      toggleFlip();
+    });
+
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        cancelAutoFlip();
+        toggleFlip();
+      }
     });
   }
 
