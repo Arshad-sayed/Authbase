@@ -54,7 +54,7 @@ export const getAuthenticatePage = async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Application not found" });
   }
 
-  return res.sendFile(path.resolve("public/authenticate.html"));
+  return res.sendFile(path.resolve("frontend/signup.html"));
 };
 
 export const signIn = async (req: Request, res: Response) => {

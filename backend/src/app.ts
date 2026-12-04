@@ -6,7 +6,7 @@ import adminRouter from "./routes/admin.routes.js";
 const app: Express = express();
 
 app.use(express.json());
-app.use(express.static(path.resolve("public")));
+app.use(express.static(path.resolve("frontend")));
 app.use(oidcRouter);
 app.use(adminRouter);
 // hello route

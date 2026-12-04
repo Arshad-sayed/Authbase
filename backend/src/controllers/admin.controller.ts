@@ -3,7 +3,7 @@ import path from "node:path";
 import { registerApplicationService } from "../services/admin.service.js";
 
 export const getAdminPage = async (req: Request, res: Response) => {
-  return res.sendFile(path.resolve("public/admin.html"));
+  return res.sendFile(path.resolve("frontend/admin.html"));
 };
 
 export const registerApplication = async (req: Request, res: Response) => {
