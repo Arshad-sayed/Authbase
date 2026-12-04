@@ -1,3 +1,5 @@
+import { BACKEND_URL } from "./src/config.js";
+
 document.addEventListener("DOMContentLoaded", () => {
   const POPUP_THEME = { bg: "#0E1A24", tagBg: "#00B4F0", tagText: "#05080B" };
   const AUTO_HIDE_MS = 5000;
@@ -103,12 +105,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function prefersReducedMotion() {
-    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return (
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
   }
 
   function validate(values) {
-    const firstName = values.first_name.trim();
-    const lastName = values.last_name.trim();
+    const firstName = values.firstName.trim();
+    const lastName = values.lastName.trim();
     const email = values.email.trim();
     const password = values.password;
     const confirmPassword = values.confirm_password;
@@ -466,8 +471,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const values = {
-      first_name: fields["first-name"].value,
-      last_name: fields["last-name"].value,
+      firstName: fields["first-name"].value,
+      lastName: fields["last-name"].value,
       email: fields.email.value,
       password: fields.password.value,
       confirm_password: fields["confirm-password"].value,
@@ -475,7 +480,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const error = validate(values);
     if (error) {
-      const tag = error.code === "missing" ? "Missing field" : error.code === "mismatch" ? "Mismatch" : "Invalid";
+      const tag =
+        error.code === "missing"
+          ? "Missing field"
+          : error.code === "mismatch"
+            ? "Mismatch"
+            : "Invalid";
       markInvalid(fields[error.field]);
       showPopup("error", tag, error.label, error.rest);
       return;
@@ -486,24 +496,39 @@ document.addEventListener("DOMContentLoaded", () => {
     setLoading(true);
 
     const payload = {
-      first_name: values.first_name.trim(),
-      last_name: values.last_name.trim(),
+      firstName: values.firstName.trim(),
+      lastName: values.lastName.trim(),
       email: values.email.trim().toLowerCase(),
       password: values.password,
     };
 
     try {
-      // Temporary demo trigger. Replace this delay with the real sign-up
-      // request, using payload. On success show the success popup
-      // ("Account created. You can now sign in."); on failure the catch block
-      // shows the error popup.
-      await new Promise((resolve) => setTimeout(resolve, LOADING_DEMO_MS));
-    } catch (_error) {
+      const response = await fetch(`${BACKEND_URL}/o/authenticate/sign-up`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to create your account");
+      }
+      showPopup(
+        "success",
+        "Success",
+        "Account created.",
+        "You can now sign in.",
+      );
+    } catch (error) {
       showPopup(
         "error",
         "Error",
         "",
-        "Something went wrong. Please try again."
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.",
       );
     } finally {
       setLoading(false);
