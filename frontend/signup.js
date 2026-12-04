@@ -129,7 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
         rest: " must be between 2 and 40 characters.",
       };
     }
-    if (!/^[\p{L}][\p{L}\s'-]*$/u.test(firstName)) {
+    if (!/^[\p{L}\p{M}][\p{L}\p{M}\s'’-]*$/u.test(firstName)) {
       return {
         field: "first-name",
         code: "invalid",
@@ -154,7 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
         rest: " must be between 2 and 40 characters.",
       };
     }
-    if (!/^[\p{L}][\p{L}\s'-]*$/u.test(lastName)) {
+    if (!/^[\p{L}\p{M}][\p{L}\p{M}\s'’-]*$/u.test(lastName)) {
       return {
         field: "last-name",
         code: "invalid",
@@ -220,7 +220,7 @@ document.addEventListener("DOMContentLoaded", () => {
         rest: " must be 64 characters or fewer.",
       };
     }
-    if (!/[A-Z]/.test(password)) {
+    if (!/\p{Lu}/u.test(password)) {
       return {
         field: "password",
         code: "invalid",
@@ -228,7 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
         rest: " must include at least one uppercase letter.",
       };
     }
-    if (!/[a-z]/.test(password)) {
+    if (!/\p{Ll}/u.test(password)) {
       return {
         field: "password",
         code: "invalid",
@@ -236,7 +236,7 @@ document.addEventListener("DOMContentLoaded", () => {
         rest: " must include at least one lowercase letter.",
       };
     }
-    if (!/[0-9]/.test(password)) {
+    if (!/\p{Nd}/u.test(password)) {
       return {
         field: "password",
         code: "invalid",
@@ -244,7 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
         rest: " must include at least one number.",
       };
     }
-    if (!/[^A-Za-z0-9]/.test(password)) {
+    if (!/[^\p{L}\p{N}]/u.test(password)) {
       return {
         field: "password",
         code: "invalid",
@@ -426,26 +426,14 @@ document.addEventListener("DOMContentLoaded", () => {
         input.value = cleaned;
       }
     });
-    input.addEventListener("paste", (e) => {
-      e.preventDefault();
-      const text = (e.clipboardData || window.clipboardData).getData("text").replace(/\s/g, "");
-      const val = input.value;
-      let start = val.length;
-      let end = val.length;
-      try {
-        if (typeof input.selectionStart === "number") start = input.selectionStart;
-        if (typeof input.selectionEnd === "number") end = input.selectionEnd;
-      } catch (_err) {
-        start = val.length;
-        end = val.length;
+    input.addEventListener("beforeinput", (e) => {
+      if (typeof e.data === "string" && /\s/.test(e.data)) {
+        e.preventDefault();
+        const cleaned = e.data.replace(/\s/g, "");
+        if (cleaned) {
+          document.execCommand("insertText", false, cleaned);
+        }
       }
-      input.value = val.slice(0, start) + text + val.slice(end);
-      try {
-        input.setSelectionRange(start + text.length, start + text.length);
-      } catch (_err) {
-        // Email inputs do not support text selection APIs.
-      }
-      input.dispatchEvent(new Event("input", { bubbles: true }));
     });
   });
 
@@ -462,7 +450,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const isPassword = input.type === "password";
       input.type = isPassword ? "text" : "password";
       btn.setAttribute("aria-pressed", String(isPassword));
-      btn.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
       btn.innerHTML = isPassword ? EYE_OFF_SVG : EYE_SVG;
     });
   }

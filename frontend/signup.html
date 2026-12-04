@@ -238,6 +238,20 @@
         padding-right: 44px;
       }
 
+      .eye-btn {
+        transition: transform 150ms;
+      }
+
+      .eye-wrap:hover .eye-btn {
+        transform: translate(-2px, calc(-50% - 2px));
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .eye-btn {
+          transition: none !important;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .admin-input,
         .admin-submit {
@@ -525,7 +539,7 @@
                   </span>
                   <span>Password</span>
                 </label>
-                <div class="relative">
+                <div class="eye-wrap relative">
                   <input
                     id="password"
                     name="password"
@@ -541,7 +555,7 @@
                     aria-label="Show password"
                     aria-pressed="false"
                     aria-controls="password"
-                    class="absolute right-[6px] top-1/2 -translate-y-1/2 flex h-[28px] w-[28px] items-center justify-center rounded-[6px] bg-ink text-cyan cursor-pointer focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-cyan focus-visible:outline-offset-[2px]"
+                    class="eye-btn absolute right-[6px] top-1/2 -translate-y-1/2 flex h-[28px] w-[28px] items-center justify-center rounded-[6px] bg-ink text-cyan cursor-pointer focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-cyan focus-visible:outline-offset-[2px]"
                   >
                     <svg
                       width="14"
@@ -587,7 +601,7 @@
                   </span>
                   <span>Confirm password</span>
                 </label>
-                <div class="relative">
+                <div class="eye-wrap relative">
                   <input
                     id="confirm-password"
                     name="confirm_password"
@@ -603,7 +617,7 @@
                     aria-label="Show password"
                     aria-pressed="false"
                     aria-controls="confirm-password"
-                    class="absolute right-[6px] top-1/2 -translate-y-1/2 flex h-[28px] w-[28px] items-center justify-center rounded-[6px] bg-ink text-cyan cursor-pointer focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-cyan focus-visible:outline-offset-[2px]"
+                    class="eye-btn absolute right-[6px] top-1/2 -translate-y-1/2 flex h-[28px] w-[28px] items-center justify-center rounded-[6px] bg-ink text-cyan cursor-pointer focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-cyan focus-visible:outline-offset-[2px]"
                   >
                     <svg
                       width="14"
@@ -654,7 +668,7 @@
           </form>
 
           <p class="signin-row text-center font-body text-[14px] font-normal text-ink">
-            Already have an account? <a href="./signin.html" class="font-cursive text-[23px] font-bold italic text-[#0077A3] underline underline-offset-[3px] ml-[4px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-cyan focus-visible:outline-offset-[2px]">Sign in</a>
+            Already have an account? <a href="./signin.html" class="leading-none font-cursive text-[23px] font-bold italic text-[#0077A3] underline underline-offset-[3px] ml-[4px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-cyan focus-visible:outline-offset-[2px]">Sign in</a>
           </p>
         </main>
       </div>
