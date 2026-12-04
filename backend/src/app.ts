@@ -2,8 +2,16 @@ import express, { type Express } from "express";
 import path from "node:path";
 import oidcRouter from "./routes/oidc.routes.js";
 import adminRouter from "./routes/admin.routes.js";
+import cors from "cors";
 
 const app: Express = express();
+
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true,
+  }),
+);
 
 app.use(express.json());
 app.use(express.static(path.resolve("frontend")));
