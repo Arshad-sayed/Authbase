@@ -12,6 +12,8 @@ import path from "node:path";
 import crypto, { Certificate } from "node:crypto";
 import { usersSync } from "drizzle-orm/neon";
 import {
+  DuplicateEmailError,
+  isUniqueViolation,
   signInService,
   signUpService,
   tokenExchangeService,
@@ -54,7 +56,7 @@ export const getAuthenticatePage = async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Application not found" });
   }
 
-  return res.sendFile(path.resolve("frontend/signup.html"));
+  return res.sendFile(path.resolve("../frontend/signin.html"));
 };
 
 export const signIn = async (req: Request, res: Response) => {
@@ -92,8 +94,14 @@ export const signUp = async (req: Request, res: Response) => {
     );
     return res.status(201).json(createUser);
   } catch (error) {
+    if (error instanceof DuplicateEmailError || isUniqueViolation(error)) {
+      return res.status(409).json({
+        message:
+          "An account with this email already exists. Please sign in instead.",
+      });
+    }
     return res.status(500).json({
-      message: error instanceof Error ? error.message : "internal server Error",
+      message: "Unable to create your account. Please try again later.",
     });
   }
 };

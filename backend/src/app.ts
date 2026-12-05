@@ -14,7 +14,7 @@ app.use(
 );
 
 app.use(express.json());
-app.use(express.static(path.resolve("frontend")));
+app.use(express.static(path.resolve("../frontend")));
 app.use(oidcRouter);
 app.use(adminRouter);
 // hello route

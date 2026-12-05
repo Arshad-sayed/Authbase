@@ -3,6 +3,7 @@ import { applicationsTable } from "../db/schema.js";
 import crypto from "node:crypto";
 
 export async function registerApplicationService(
+  ownerId: string,
   displayName: string,
   applicationUrl: string,
   redirectUri: string,
@@ -15,6 +16,7 @@ export async function registerApplicationService(
     .digest("hex");
 
   await db.insert(applicationsTable).values({
+    ownerId,
     displayName,
     applicationUrl,
     redirectUri,

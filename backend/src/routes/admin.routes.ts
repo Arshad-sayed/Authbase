@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { authenticateDeveloper } from "../middlewares/auth.middleware.js";
 
 import {
   getAdminPage,
@@ -8,6 +9,6 @@ import {
 const router: Router = Router();
 
 router.get("/admin", getAdminPage);
-router.post("/admin/applications", registerApplication);
+router.post("/admin/applications", authenticateDeveloper, registerApplication);
 
 export default router;

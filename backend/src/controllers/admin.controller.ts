@@ -16,17 +16,15 @@ export const registerApplication = async (req: Request, res: Response) => {
 
   try {
     const application = await registerApplicationService(
+      res.locals.userId,
       displayName,
       applicationUrl,
       redirectUri,
     );
     return res.status(201).json(application);
   } catch (error) {
-    return res
-      .status(500)
-      .json({
-        message:
-          error instanceof Error ? error.message : "internal server error",
-      });
+    return res.status(500).json({
+      message: error instanceof Error ? error.message : "internal server error",
+    });
   }
 };

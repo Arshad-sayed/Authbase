@@ -27,6 +27,11 @@ export const usersTable = pgTable("users", {
 
 export const applicationsTable = pgTable("applications", {
   id: uuid("id").primaryKey().defaultRandom(),
+
+  ownerId: uuid("owner_id")
+    .notNull()
+    .references(() => usersTable.id, { onDelete: "cascade" }),
+
   displayName: varchar("display_name", { length: 100 }).notNull(),
 
   applicationUrl: text("application_url").notNull(),

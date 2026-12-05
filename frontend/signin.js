@@ -1,8 +1,10 @@
+const BACKEND_URL = window.location.origin;
+
 document.addEventListener("DOMContentLoaded", () => {
+  const clientId = new URLSearchParams(window.location.search).get("client_id");
   const POPUP_THEME = { bg: "#0E1A24", tagBg: "#00B4F0", tagText: "#05080B" };
   const AUTO_HIDE_MS = 5000;
   const FADE_MS = 150;
-  const LOADING_DEMO_MS = 1500;
 
   const form = document.getElementById("signin-form");
   const submitBtn = document.getElementById("register-btn");
@@ -97,7 +99,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function prefersReducedMotion() {
-    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return (
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
   }
 
   function validate(values) {
@@ -111,9 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
       /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
 
     const passwordValid =
-      password.length > 0 &&
-      password.length <= 64 &&
-      !/\s/.test(password);
+      password.length > 0 && password.length <= 64 && !/\s/.test(password);
 
     if (!emailValid || !passwordValid) {
       return { message: "Invalid email or password." };
@@ -331,21 +334,41 @@ document.addEventListener("DOMContentLoaded", () => {
     const payload = {
       email: values.email.trim().toLowerCase(),
       password: values.password,
+      client_id: clientId,
     };
 
     try {
-      // Temporary demo trigger. Replace this delay with the real sign-in
-      // request, using payload. On success redirect or show the success state.
-      // On a credentials failure from the server, show this SAME popup
-      // ("Invalid email or password.") regardless of whether the email or the
-      // password was wrong. Other failures use the catch block's error popup.
-      await new Promise((resolve) => setTimeout(resolve, LOADING_DEMO_MS));
+      const response = await fetch(`${BACKEND_URL}/o/authenticate/sign-in`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (data.message?.toLowerCase() === "invalid email or password") {
+            showPopup("error", "Invalid", "", "Invalid email or password.");
+        } else {
+          showPopup(
+      "error",
+      "Error",
+      "",
+      "Unable to sign in. Please try again.",
+    );
+        }
+        return;
+      }
+
+      window.location.href = data.redirect;
     } catch (_error) {
       showPopup(
         "error",
         "Error",
         "",
-        "Something went wrong. Please try again."
+        "Something went wrong. Please try again.",
       );
     } finally {
       setLoading(false);

@@ -14,6 +14,30 @@ import crypto from "node:crypto";
 import { emitWarning } from "node:process";
 import { getViewConfig } from "drizzle-orm/gel-core";
 
+export class DuplicateEmailError extends Error {
+  constructor() {
+    super("An account with this email already exists. Please sign in instead.");
+    this.name = "DuplicateEmailError";
+  }
+}
+
+export function isUniqueViolation(error: unknown): boolean {
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+
+  const candidate = error as { code?: unknown; cause?: unknown };
+  if (candidate.code === "23505") {
+    return true;
+  }
+
+  return (
+    !!candidate.cause &&
+    typeof candidate.cause === "object" &&
+    (candidate.cause as { code?: unknown }).code === "23505"
+  );
+}
+
 export async function signInService(
   email: string,
   password: string,
@@ -73,7 +97,7 @@ export async function signUpService(
     .limit(1);
 
   if (existingUser) {
-    throw new Error("Email already registered");
+    throw new DuplicateEmailError();
   }
 
   const salt = crypto.randomBytes(16).toString("hex");
@@ -83,13 +107,20 @@ export async function signUpService(
     .update(password + salt)
     .digest("hex");
 
-  await db.insert(usersTable).values({
-    firstName: firstName,
-    lastName: lastName,
-    email: email,
-    password: hashedPassword,
-    salt: salt,
-  });
+  try {
+    await db.insert(usersTable).values({
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      password: hashedPassword,
+      salt: salt,
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw new DuplicateEmailError();
+    }
+    throw error;
+  }
   return { ok: true };
 }
 
