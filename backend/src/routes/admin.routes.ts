@@ -4,11 +4,13 @@ import { authenticateDeveloper } from "../middlewares/auth.middleware.js";
 import {
   getAdminPage,
   registerApplication,
+  developerSignIn,
 } from "../controllers/admin.controller.js";
 
 const router: Router = Router();
 
 router.get("/admin", getAdminPage);
 router.post("/admin/applications", authenticateDeveloper, registerApplication);
+router.post("/admim/sign-in",developerSignIn)
 
 export default router;
