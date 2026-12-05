@@ -4,3 +4,54 @@ import { eq } from "drizzle-orm";
 import crypto from "node:crypto";
 import JWT from "jsonwebtoken";
 import { PRIVATE_KEY } from "../utils/cert.js";
+
+const PORT = process.env.PORT ?? 5000;
+
+export async function developerSignInService(email: string, password: string) {
+  const [user] = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.email, email))
+    .limit(1);
+
+  if (!user || !user.password || !user.salt) {
+    throw new Error("Invalid email or password");
+  }
+
+  const hashedPassword = crypto
+    .createHash("sha256")
+    .update(password + user.salt)
+    .digest("hex");
+
+  if (hashedPassword !== user.password) {
+    throw new Error("Invalid email or password");
+  }
+
+  const accessToken = JWT.sign(
+    {
+      iss: `http://localhost:${PORT}`,
+      sub: user.id,
+      email: user.email,
+      token_type: "access",
+    },
+    PRIVATE_KEY,
+    { algorithm: "RS256", expiresIn: "1h" },
+  );
+
+  const refreshToken = JWT.sign(
+    {
+      iss: `http://localhost:${PORT}`,
+      sub: user.id,
+      token_type: "refresh",
+    },
+    PRIVATE_KEY,
+    { algorithm: "RS256", expiresIn: "7d" },
+  );
+
+  return {
+    access_token: accessToken,
+    refresh_token: refreshToken,
+    token_type: "Bearer",
+    expires_in: 3600,
+  };
+}
