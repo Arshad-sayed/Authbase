@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your applications | Authbase</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              white: "#FFFFFF",
+              ink: "#05080B",
+              panel: "#0E1A24",
+              cyan: "#00B4F0",
+            },
+            fontFamily: {
+              grotesk: ['"Space Grotesk"', "sans-serif"],
+              mono: ['"JetBrains Mono"', "monospace"],
+              body: ['"Inter"', "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .dot-grid-bg {
+        background-color: #ffffff;
+        background-image: radial-gradient(
+          circle,
+          rgba(14, 26, 36, 0.16) 1.2px,
+          transparent 1.4px
+        );
+        background-size: 20px 20px;
+      }
+
+      .page-root {
+        min-height: 100vh;
+        padding: 28px 32px 56px;
+        box-sizing: border-box;
+      }
+
+      .page-shell {
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+
+      .brand-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 40px;
+      }
+
+      .brand-logo {
+        width: 40px;
+        height: 40px;
+        flex: none;
+      }
+
+      .brand-name {
+        color: #05080b;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 22px;
+        font-weight: 500;
+        line-height: 1;
+      }
+
+      .admin-tag {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 3px 10px;
+        border: 2px solid #05080b;
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+        border-radius: 8px;
+        background-color: #ff8a00;
+        color: #05080b;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+        transform: rotate(-4deg);
+      }
+
+      .title-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+
+      .page-title {
+        margin: 0;
+        color: #05080b;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: clamp(28px, 5vw, 38px);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.6px;
+      }
+
+      .apps-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+        gap: 28px;
+      }
+
+      .app-card {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+        padding: 24px;
+        border: 2px solid #05080b;
+        border-right-width: 5px;
+        border-bottom-width: 5px;
+        border-radius: 12px;
+        background-color: #ffffff;
+        box-sizing: border-box;
+      }
+
+      .app-name {
+        margin: 0;
+        color: #05080b;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.3px;
+      }
+
+      .info-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .info-item,
+      .credential,
+      .credential-row {
+        min-width: 0;
+      }
+
+      .field-label {
+        margin-bottom: 6px;
+        color: #05080b;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.4px;
+        line-height: 1.3;
+        text-transform: uppercase;
+      }
+
+      .info-value {
+        overflow: hidden;
+        color: #05080b;
+        font-family: "Inter", sans-serif;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.4;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .card-divider {
+        width: 100%;
+        border-top: 2px dashed #05080b;
+      }
+
+      .credentials {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+      }
+
+      .credential-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .value-box {
+        display: block;
+        flex: 1;
+        min-width: 0;
+        height: 38px;
+        padding: 0 12px;
+        overflow: hidden;
+        border: 2px solid #05080b;
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+        border-radius: 8px;
+        background-color: #ffffff;
+        box-sizing: border-box;
+        color: #05080b;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 32px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .register-btn,
+      .icon-btn {
+        border: 2px solid #05080b;
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+        border-radius: 8px;
+        background-color: #ff8a00;
+        box-sizing: border-box;
+        color: #05080b;
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          border-width 0.15s ease,
+          background-color 0.15s ease,
+          color 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .register-btn {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        height: 48px;
+        padding: 0 20px;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1;
+        text-decoration: none;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+      }
+
+      .register-btn svg,
+      .icon-btn svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+      }
+
+      .register-btn:hover,
+      .icon-btn:hover {
+        border-right-width: 6px;
+        border-bottom-width: 6px;
+        background-color: #05080b;
+        color: #ffffff;
+        transform: translate(-2px, -2px);
+      }
+
+      .register-btn:active,
+      .icon-btn:active {
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+        transform: translate(0, 0);
+      }
+
+      .register-btn:focus-visible,
+      .icon-btn:focus-visible {
+        outline: 3px solid #05080b;
+        outline-offset: 3px;
+      }
+
+      .empty-text {
+        margin: 0;
+        color: #05080b;
+        font-family: "Inter", sans-serif;
+        font-size: 15px;
+        font-weight: 400;
+      }
+
+      @media (max-width: 520px) {
+        .page-root {
+          padding: 20px 16px 40px;
+        }
+
+        .brand-header {
+          gap: 10px;
+          margin-bottom: 26px;
+        }
+
+        .brand-logo {
+          width: 34px;
+          height: 34px;
+        }
+
+        .brand-name {
+          font-size: 20px;
+        }
+
+        .title-row {
+          margin-bottom: 22px;
+        }
+
+        .register-btn {
+          width: 100%;
+        }
+
+        .apps-grid {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+
+        .app-card {
+          padding: 18px;
+        }
+
+        .app-name {
+          font-size: 21px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .register-btn,
+        .icon-btn {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="dot-grid-bg font-body text-ink antialiased">
+    <div class="page-root">
+      <div class="page-shell">
+        <header class="brand-header">
+          <svg
+            aria-hidden="true"
+            width="40"
+            height="40"
+            viewBox="0 0 512 512"
+            fill="none"
+            class="brand-logo"
+          >
+            <rect width="512" height="512" rx="100" fill="#0E1A24" />
+            <circle cx="256" cy="256" r="140" stroke="#00B4F0" stroke-width="18" />
+            <circle cx="396" cy="256" r="22" fill="#00B4F0" />
+            <circle cx="186" cy="377" r="22" fill="#00B4F0" />
+            <circle cx="186" cy="135" r="22" fill="#00B4F0" />
+            <circle cx="256" cy="256" r="48" fill="#FFFFFF" />
+          </svg>
+          <span class="brand-name">Authbase</span>
+          <span class="admin-tag">Admin</span>
+        </header>
+
+        <main>
+          <div class="title-row">
+            <h1 class="page-title">Your applications</h1>
+            <a href="admin.html" class="register-btn">
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 5l0 14" />
+                <path d="M5 12l14 0" />
+              </svg>
+              Register application
+            </a>
+          </div>
+
+          <div id="apps-grid" class="apps-grid"></div>
+        </main>
+      </div>
+
+      <div id="copy-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+    <script src="./adminpanel.js" defer></script>
+  </body>
+</html>
