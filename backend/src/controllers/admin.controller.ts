@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
 import path from "node:path";
+
+import { developerSignInService } from "../services/auth.service.js";
 import { registerApplicationService } from "../services/admin.service.js";
 
 export const getAdminPage = async (req: Request, res: Response) => {
@@ -25,6 +27,25 @@ export const registerApplication = async (req: Request, res: Response) => {
   } catch (error) {
     return res.status(500).json({
       message: error instanceof Error ? error.message : "internal server error",
+    });
+  }
+};
+
+export const DeveloperSignIn = async (req: Request, res: Response) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({
+      message: "Email and password are required",
+    });
+  }
+
+  try {
+    const tokens = await developerSignInService(email, password);
+    return res.status(200).json(tokens);
+  } catch (error) {
+    return res.status(401).json({
+      message: error instanceof Error ? error.message : "Unable to sign in ",
     });
   }
 };
