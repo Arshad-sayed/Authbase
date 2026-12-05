@@ -11,6 +11,6 @@ const router: Router = Router();
 
 router.get("/admin", getAdminPage);
 router.post("/admin/applications", authenticateDeveloper, registerApplication);
-router.post("/admim/sign-in",developerSignIn)
+router.post("/admin/sign-in",developerSignIn)
 
 export default router;
