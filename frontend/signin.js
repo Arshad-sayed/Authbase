@@ -1,7 +1,8 @@
-const BACKEND_URL = window.location.origin;
+const BACKEND_URL = "http://localhost:5000";
 
 document.addEventListener("DOMContentLoaded", () => {
   const clientId = new URLSearchParams(window.location.search).get("client_id");
+  const isOidcFlow = Boolean(clientId);
   const POPUP_THEME = { bg: "#0E1A24", tagBg: "#00B4F0", tagText: "#05080B" };
   const AUTO_HIDE_MS = 5000;
   const FADE_MS = 150;
@@ -334,15 +335,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const payload = {
       email: values.email.trim().toLowerCase(),
       password: values.password,
-      client_id: clientId,
     };
+    if (isOidcFlow) {
+      payload.client_id = clientId;
+    }
+
+    const endpoint = isOidcFlow
+      ? `${BACKEND_URL}/o/authenticate/sign-in`
+      : `${BACKEND_URL}/admin/sign-in`;
 
     try {
-      const response = await fetch(`${BACKEND_URL}/o/authenticate/sign-in`, {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify(payload),
       });
 
@@ -350,19 +358,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!response.ok) {
         if (data.message?.toLowerCase() === "invalid email or password") {
-            showPopup("error", "Invalid", "", "Invalid email or password.");
+          showPopup("error", "Invalid", "", "Invalid email or password.");
         } else {
           showPopup(
-      "error",
-      "Error",
-      "",
-      "Unable to sign in. Please try again.",
-    );
+            "error",
+            "Error",
+            "",
+            "Unable to sign in. Please try again.",
+          );
         }
         return;
       }
 
-      window.location.href = data.redirect;
+      window.location.href = isOidcFlow ? data.redirect : "adminpanel.html";
     } catch (_error) {
       showPopup(
         "error",

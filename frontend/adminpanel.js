@@ -2,6 +2,27 @@
 
 // Placeholder, replace when wired to the backend.
 const ISSUER_URL = "https://auth.authbase.dev";
+const BACKEND_URL = "http://localhost:5000";
+let accessToken = null;
+
+async function requireDeveloper() {
+  try {
+    const response = await fetch(`${BACKEND_URL}/admin/refresh`, {
+      method: "POST",
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      return false;
+    }
+
+    const data = await response.json();
+    accessToken = data.access_token;
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
 
 // Sample data only. No backend request is made from this page.
 const SAMPLE_APPS = [
@@ -79,7 +100,10 @@ function announce(message) {
 
 // Clipboard API first, with a textarea fallback for older or insecure contexts.
 async function copyText(text) {
-  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+  if (
+    navigator.clipboard &&
+    typeof navigator.clipboard.writeText === "function"
+  ) {
     try {
       await navigator.clipboard.writeText(text);
       return true;
@@ -292,6 +316,11 @@ function createEmptyState() {
 }
 
 async function init() {
+  if (!(await requireDeveloper())) {
+    window.location.replace("signin.html");
+    return;
+  }
+
   const grid = document.getElementById("apps-grid");
   const applications = (await getApplications()) || [];
 

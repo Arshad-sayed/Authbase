@@ -28,6 +28,7 @@
     "@types/node": "^26.6.6",
     "@types/node-jose": "^1.1.13",
     "@types/pg": "^8.23.1",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
@@ -41,6 +42,7 @@
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
+    "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"

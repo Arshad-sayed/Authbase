@@ -3,6 +3,7 @@ import path from "node:path";
 import oidcRouter from "./routes/oidc.routes.js";
 import adminRouter from "./routes/admin.routes.js";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 const app: Express = express();
 
@@ -14,6 +15,7 @@ app.use(
 );
 
 app.use(express.json());
+app.use(cookieParser());
 app.use(express.static(path.resolve("../frontend")));
 app.use(oidcRouter);
 app.use(adminRouter);

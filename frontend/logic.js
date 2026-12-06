@@ -1,3 +1,5 @@
+const BACKEND_URL = "http://localhost:5000";
+
 document.addEventListener("DOMContentLoaded", () => {
   const POPUP_THEME = { bg: "#0E1A24", tagBg: "#00B4F0", tagText: "#05080B" };
   const AUTO_HIDE_MS = 5000;
@@ -34,6 +36,23 @@ document.addEventListener("DOMContentLoaded", () => {
   let removeTimer = null;
   let activePopup = null;
   let isSubmitting = false;
+  let accessToken = null;
+
+  async function refreshAccessToken() {
+    const response = await fetch(`${BACKEND_URL}/admin/refresh`, {
+      method: "POST",
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      accessToken = null;
+      return false;
+    }
+    const data = await response.json();
+    accessToken = data.access_token;
+
+    return true;
+  }
 
   function injectPopupStyles() {
     const style = document.createElement("style");
@@ -99,7 +118,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function prefersReducedMotion() {
-    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return (
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
   }
 
   function isValidUrl(value, allowLocalHttp) {
@@ -334,6 +356,20 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    if (!accessToken) {
+      const refreshed = await refreshAccessToken();
+
+      if (!refreshed) {
+        showPopup(
+          "error",
+          "Authentication",
+          "",
+          "Your session has expired. Please sign in again.",
+        );
+        return;
+      }
+    }
+
     const values = {
       name: fields.name.value,
       url: fields.url.value,
@@ -353,29 +389,64 @@ document.addEventListener("DOMContentLoaded", () => {
     setLoading(true);
 
     const payload = {
-      name: values.name.trim(),
-      url: values.url.trim(),
-      redirect_uri: values.redirect_uri.trim(),
+      displayName: values.name.trim(),
+      applicationUrl: values.url.trim(),
+      redirectUri: values.redirect_uri.trim(),
     };
 
     try {
-      // Temporary demo trigger. Replace this delay with the real registration
-      // request, using payload ({ name, url, redirect_uri }).
-      // On success show the success popup
-      // ('Application registered. Your credentials are ready.');
-      // On failure, the catch block shows the error popup.
-      await new Promise((resolve) => setTimeout(resolve, LOADING_DEMO_MS));
-    } catch (_error) {
+      const response = await fetch(`${BACKEND_URL}/admin/applications`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+
+        credentials: "include",
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Application registration failed ");
+      }
+
+
+
+      sessionStorage.setItem(
+        "ab_new_app",
+        JSON.stringify({
+          name: payload.displayName,
+          clientId: data.clientId,
+          clientSecret: data.clientSecret,
+        }),
+      );
+
+      form.reset();
+      showPopup(
+        "success",
+        "Success",
+        "Application registered",
+        " Taking you to your admin panel…",
+      );
+
+      setTimeout(() => {
+        window.location.href = "adminpanel.html";
+      }, 1500);
+
+
+    } catch (error) {
       showPopup(
         "error",
         "Error",
         "",
-        "Something went wrong. Please try again."
+        error.message || "Something went wrong. Please try again.",
       );
     } finally {
       setLoading(false);
     }
   }
-
+  refreshAccessToken();
   form.addEventListener("submit", handleSubmit);
 });

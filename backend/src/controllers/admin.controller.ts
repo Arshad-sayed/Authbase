@@ -1,8 +1,13 @@
 import type { Request, Response } from "express";
 import path from "node:path";
 
-import { developerSignInService } from "../services/auth.service.js";
+import {
+  developerSignInService,
+  developerRefreshService,
+} from "../services/auth.service.js";
 import { registerApplicationService } from "../services/admin.service.js";
+import { access } from "node:fs";
+import { emitWarning } from "node:process";
 
 export const getAdminPage = async (req: Request, res: Response) => {
   return res.sendFile(path.resolve("frontend/admin.html"));
@@ -42,10 +47,42 @@ export const developerSignIn = async (req: Request, res: Response) => {
 
   try {
     const tokens = await developerSignInService(email, password);
-    return res.status(200).json(tokens);
+
+    res.cookie("developer_refresh_token", tokens.refresh_token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: "/admin",
+    });
+
+    return res.status(200).json({
+      access_token: tokens.access_token,
+      token_type: tokens.token_type,
+      expires_in: tokens.expires_in,
+    });
   } catch (error) {
     return res.status(401).json({
       message: error instanceof Error ? error.message : "Unable to sign in ",
+    });
+  }
+};
+
+export const developerRefresh = async (req: Request, res: Response) => {
+  const refreshToken = req.cookies?.developer_refresh_token;
+
+  if (!refreshToken) {
+    return res.status(401).json({
+      message: "Refresh token required",
+    });
+  }
+
+  try {
+    const tokens = await developerRefreshService(refreshToken);
+    res.status(200).json(tokens);
+  } catch (error) {
+    return res.status(401).json({
+      message:
+        error instanceof Error ? error.message : "unable to refresh token",
     });
   }
 };
