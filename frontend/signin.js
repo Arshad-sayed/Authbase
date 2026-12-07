@@ -1,4 +1,4 @@
-const BACKEND_URL = "http://localhost:5000";
+const BACKEND_URL = "https://authbase-7erq.onrender.com";
 
 document.addEventListener("DOMContentLoaded", () => {
   const clientId = new URLSearchParams(window.location.search).get("client_id");

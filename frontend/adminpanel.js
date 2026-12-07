@@ -1,6 +1,6 @@
 "use strict";
 
-const BACKEND_URL = "http://localhost:5000";
+const BACKEND_URL = "https://authbase-7erq.onrender.com";
 let accessToken = null;
 let issuerUrl = BACKEND_URL;
 
