@@ -6,7 +6,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tailwindcss -i ./styles/input.css -o ./public/styles.css --watch",
-    "build": "tailwindcss -i ./styles/input.css -o ./public/styles.css --minify"
+    "build": "tailwindcss -i ./styles/input.css -o ./public/styles.css --minify && rm -rf dist && mkdir -p dist && cp -r admin.html adminpanel.html adminpanel.js docs.html docs.js index.html logic.js signin.html signin.js signup.html signup.js src public dist/"
   },
   "keywords": [],
   "author": "",
