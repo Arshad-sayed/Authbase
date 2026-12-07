@@ -54,10 +54,20 @@ app.get("/callback", async (req, res) => {
 
     console.log("Token exchange successful!");
 
+    // Ask Authbase who this user is, using the access token.
+    const userResponse = await fetch(`${AUTHBASE_URL}/o/userinfo`, {
+      headers: { Authorization: `Bearer ${data.access_token}` },
+    });
+    const user = await userResponse.json();
+
+    if (!userResponse.ok) {
+      return res.status(userResponse.status).json(user);
+    }
+
     res.send(`
-      <h1>Authentication Successful!</h1>
-      <h2>Token Response</h2>
-      <pre>${JSON.stringify(data, null, 2)}</pre>
+      <h1>Welcome, ${user.name}!</h1>
+      <p>Email: ${user.email}</p>
+      <p>User ID: ${user.sub}</p>
     `);
   } catch (error) {
     console.error("Token exchange failed:", error);

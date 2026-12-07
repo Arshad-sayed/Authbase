@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Authbase documentation</title>
+    <link rel="icon" type="image/svg+xml" href="./src/logo-orbit.svg" sizes="any" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --white: #ffffff;
+        --ink: #05080b;
+        --dark: #0e1a24;
+        --accent: #00b4f0;
+        --divider: #d9e0e5;
+        --font-heading: "Space Grotesk", sans-serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        margin: 0;
+        background: var(--white);
+        color: var(--ink);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.7;
+        overflow-x: hidden;
+        overflow-wrap: break-word;
+      }
+
+      img,
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+
+      p,
+      ul,
+      ol {
+        margin: 0 0 16px;
+      }
+
+      p:last-child,
+      ul:last-child,
+      ol:last-child {
+        margin-bottom: 0;
+      }
+
+      a {
+        color: var(--ink);
+      }
+
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* Top bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        width: 100%;
+        height: 64px;
+        background: var(--white);
+        border-bottom: 1px solid var(--divider);
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 100%;
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        text-decoration: none;
+      }
+
+      .brand:hover {
+        text-decoration: underline;
+      }
+
+      .brand svg {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        border-radius: 7px;
+      }
+
+      .brand-word {
+        font-family: var(--font-heading);
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+
+      .docs-label {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-left: auto;
+      }
+
+      .admin-link {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        height: 44px;
+        padding: 0 16px;
+        background: var(--accent);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+        border-radius: 8px;
+        font-family: var(--font-heading);
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+        transition:
+          transform 0.15s ease,
+          border-right-width 0.15s ease,
+          border-bottom-width 0.15s ease;
+      }
+
+      .admin-link:hover {
+        transform: translate(-2px, -2px);
+        border-right-width: 6px;
+        border-bottom-width: 6px;
+      }
+
+      .admin-link:active {
+        transform: translate(0, 0);
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+      }
+
+      .admin-link:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
+      }
+
+      .hamburger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        background: var(--white);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          border-right-width 0.15s ease,
+          border-bottom-width 0.15s ease;
+      }
+
+      .hamburger:hover {
+        transform: translate(-2px, -2px);
+        border-right-width: 6px;
+        border-bottom-width: 6px;
+      }
+
+      .hamburger .icon-close {
+        display: none;
+      }
+
+      .hamburger[aria-expanded="true"] .icon-open {
+        display: none;
+      }
+
+      .hamburger[aria-expanded="true"] .icon-close {
+        display: block;
+      }
+
+      /* Mobile menu */
+      .mobile-menu {
+        position: absolute;
+        top: calc(100% + 1px);
+        right: 0;
+        left: 0;
+        max-height: calc(100dvh - 64px);
+        overflow-y: auto;
+        background: var(--white);
+        border-top: 1px solid var(--divider);
+        border-bottom: 1px solid var(--divider);
+      }
+
+      .mobile-menu ul {
+        margin: 0;
+        padding: 8px 0;
+        list-style: none;
+      }
+
+      .mobile-menu a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px 24px;
+        font-size: 16px;
+        text-decoration: none;
+      }
+
+      .mobile-menu a:hover {
+        text-decoration: underline;
+      }
+
+      .mobile-menu .menu-admin {
+        display: flex;
+        width: auto;
+        min-height: 44px;
+        margin: 8px 16px;
+        padding: 0 16px;
+        background: var(--accent);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+        border-radius: 8px;
+        font-family: var(--font-heading);
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+        transition:
+          transform 0.15s ease,
+          border-right-width 0.15s ease,
+          border-bottom-width 0.15s ease;
+      }
+
+      .mobile-menu .menu-admin:hover {
+        transform: translate(-2px, -2px);
+        border-right-width: 6px;
+        border-bottom-width: 6px;
+        text-decoration: none;
+      }
+
+      .mobile-menu .menu-admin:active {
+        transform: translate(0, 0);
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+      }
+
+      .mobile-menu .menu-admin:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
+      }
+
+      /* Page layout */
+      .page {
+        padding: 40px 24px 88px;
+      }
+
+      .layout {
+        max-width: 1040px;
+        margin: 0 auto;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .content {
+        width: 100%;
+        max-width: 720px;
+        min-width: 0;
+      }
+
+      .sidebar-title {
+        margin: 0 0 12px;
+        padding-left: 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        line-height: 1.5;
+        text-transform: uppercase;
+      }
+
+      .sidebar ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .sidebar li {
+        margin: 0;
+      }
+
+      .sidebar a {
+        display: block;
+        padding: 8px 12px;
+        color: var(--ink);
+        border: 2px solid transparent;
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+        border-radius: 8px;
+        font-size: 15px;
+        line-height: 1.45;
+        text-decoration: none;
+        transition:
+          transform 0.15s ease,
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          border-right-width 0.15s ease,
+          border-bottom-width 0.15s ease;
+      }
+
+      .sidebar a:hover,
+      .sidebar a:focus-visible {
+        background: var(--accent);
+        border-color: var(--ink);
+        transform: translate(-2px, -2px);
+      }
+
+      .sidebar a:hover {
+        border-right-width: 6px;
+        border-bottom-width: 6px;
+      }
+
+      .sidebar a:active {
+        transform: translate(0, 0);
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+      }
+
+      .sidebar a.is-active {
+        background: var(--accent);
+        border-color: var(--ink);
+        font-weight: 700;
+      }
+
+      /* Headings and sections */
+      h1 {
+        margin: 0 0 20px;
+        font-family: var(--font-heading);
+        font-size: clamp(30px, 5vw, 40px);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      h2 {
+        margin: 0 0 16px;
+        font-family: var(--font-heading);
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+      }
+
+      h2[id] {
+        scroll-margin-top: 88px;
+      }
+
+      .intro {
+        margin-bottom: 24px;
+        font-size: 17px;
+      }
+
+      .section {
+        margin-top: 56px;
+      }
+
+      .section + .section {
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid var(--divider);
+      }
+
+      .step-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      .step-head h2 {
+        margin: 0;
+        min-width: 0;
+      }
+
+      .step-num {
+        display: flex;
+        flex: 0 0 28px;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background: var(--accent);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1;
+      }
+
+      .section ul,
+      .section ol {
+        padding-left: 1.3em;
+      }
+
+      .section li + li {
+        margin-top: 6px;
+      }
+
+      /* Callouts */
+      .callout {
+        margin: 20px 0;
+        padding: 16px 18px;
+        background: var(--white);
+        border: 2px solid var(--ink);
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+        border-radius: 8px;
+      }
+
+      .callout-label {
+        display: inline-block;
+        margin: 0 0 10px;
+        padding: 2px 8px;
+        background: var(--accent);
+        color: var(--ink);
+        border-radius: 4px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        line-height: 1.4;
+        text-transform: uppercase;
+      }
+
+      .callout p {
+        margin: 0;
+      }
+
+      .callout ul {
+        margin: 8px 0 0;
+        padding-left: 1.3em;
+      }
+
+      /* Inline code */
+      :not(pre) > code {
+        padding: 2px 6px;
+        background: var(--white);
+        border: 1px solid var(--divider);
+        border-radius: 4px;
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+        overflow-wrap: anywhere;
+      }
+
+      /* Code blocks */
+      .code-block {
+        margin: 16px 0 20px;
+        overflow: hidden;
+        background: var(--dark);
+        border: 2px solid var(--ink);
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+        border-radius: 8px;
+      }
+
+      .code-head {
+        display: flex;
+        justify-content: flex-end;
+        padding: 8px 8px 0;
+      }
+
+      .copy-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 28px;
+        padding: 0 10px;
+        background: var(--accent);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        border-right-width: 4px;
+        border-bottom-width: 4px;
+        border-radius: 8px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1;
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          border-right-width 0.15s ease,
+          border-bottom-width 0.15s ease;
+      }
+
+      .copy-btn:hover {
+        transform: translate(-2px, -2px);
+        border-right-width: 6px;
+        border-bottom-width: 6px;
+      }
+
+      pre {
+        margin: 0;
+        padding: 16px;
+        overflow-x: auto;
+        color: var(--white);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        line-height: 1.6;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      pre code {
+        color: inherit;
+        font-family: inherit;
+        font-size: inherit;
+        white-space: pre;
+      }
+
+      /* Errors table */
+      .table-wrap {
+        width: 100%;
+        margin: 16px 0;
+        overflow-x: auto;
+      }
+
+      .errors-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      .errors-table th {
+        padding: 8px 12px;
+        border-bottom: 2px solid var(--ink);
+        font-weight: 700;
+        text-align: left;
+        vertical-align: bottom;
+      }
+
+      .errors-table td {
+        padding: 12px;
+        border-bottom: 1px solid var(--divider);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .table-note {
+        margin-top: 14px;
+        font-size: 15px;
+      }
+
+      @media (max-width: 639px) {
+        .page {
+          padding: 32px 16px 72px;
+        }
+
+        .topbar-inner {
+          padding: 0 16px;
+        }
+
+        h2 {
+          font-size: 24px;
+        }
+
+        .section {
+          margin-top: 40px;
+        }
+
+        .section + .section {
+          margin-top: 24px;
+          padding-top: 15px;
+        }
+
+        .table-wrap {
+          overflow-x: visible;
+        }
+
+        .errors-table,
+        .errors-table thead,
+        .errors-table tbody,
+        .errors-table tr,
+        .errors-table th,
+        .errors-table td {
+          display: block;
+          width: 100%;
+        }
+
+        .errors-table thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
+        }
+
+        .errors-table tr {
+          padding: 14px 0;
+          border-bottom: 1px solid var(--divider);
+        }
+
+        .errors-table tr:last-child {
+          border-bottom: 0;
+        }
+
+        .errors-table td {
+          padding: 4px 0;
+          border: 0;
+        }
+
+        .errors-table td::before {
+          content: attr(data-label);
+          display: block;
+          margin-bottom: 2px;
+          font-family: var(--font-mono);
+          font-size: 11px;
+          font-weight: 500;
+          letter-spacing: 0.08em;
+          line-height: 1.5;
+          text-transform: uppercase;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .layout {
+          display: grid;
+          grid-template-columns: 240px minmax(0, 1fr);
+          gap: 48px;
+          align-items: start;
+        }
+
+        .sidebar {
+          display: block;
+          position: sticky;
+          top: 88px;
+          width: 240px;
+        }
+
+        .admin-link {
+          display: inline-flex;
+        }
+
+        .hamburger {
+          display: none;
+        }
+
+        .mobile-menu {
+          display: none !important;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+        }
+
+        .sidebar a:hover,
+        .sidebar a:focus-visible,
+        .sidebar a:active,
+        .admin-link:hover,
+        .admin-link:focus-visible,
+        .admin-link:active,
+        .mobile-menu .menu-admin:hover,
+        .mobile-menu .menu-admin:focus-visible,
+        .mobile-menu .menu-admin:active {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/index.html">
+          <svg width="32" height="32" viewBox="0 0 512 512" fill="none" aria-hidden="true">
+            <rect width="512" height="512" rx="112" fill="#0E1A24" />
+            <circle cx="256" cy="256" r="140" stroke="#00B4F0" stroke-width="18" />
+            <circle cx="396" cy="256" r="24" fill="#00B4F0" />
+            <circle cx="186" cy="377" r="24" fill="#00B4F0" />
+            <circle cx="186" cy="135" r="24" fill="#00B4F0" />
+            <circle cx="256" cy="256" r="48" fill="#FFFFFF" />
+          </svg>
+          <span class="brand-word">Authbase</span>
+        </a>
+        <span class="docs-label">Docs</span>
+
+        <div class="topbar-right">
+          <a class="admin-link" href="adminpanel.html">Admin panel</a>
+          <button
+            id="menu-toggle"
+            class="hamburger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            aria-label="Open menu"
+          >
+            <svg
+              class="icon-open"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <svg
+              class="icon-close"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Menu" hidden>
+        <ul>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#register">Register your application</a></li>
+          <li><a href="#login-link">Add the login link</a></li>
+          <li><a href="#callback">Handle the callback</a></li>
+          <li><a href="#profile">Get the user's profile</a></li>
+          <li><a href="#verify-tokens">Verify tokens yourself (optional)</a></li>
+          <li><a href="#errors">Errors</a></li>
+          <li><a href="#security">Security and limits</a></li>
+          <li><a href="#full-example">Full example</a></li>
+          <li><a class="menu-admin" href="/adminpanel.html">Admin panel</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="page">
+      <div class="layout">
+        <nav class="sidebar" aria-label="On this page">
+          <p class="sidebar-title">On this page</p>
+          <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#register">Register your application</a></li>
+            <li><a href="#login-link">Add the login link</a></li>
+            <li><a href="#callback">Handle the callback</a></li>
+            <li><a href="#profile">Get the user's profile</a></li>
+            <li><a href="#verify-tokens">Verify tokens yourself (optional)</a></li>
+            <li><a href="#errors">Errors</a></li>
+            <li><a href="#security">Security and limits</a></li>
+            <li><a href="#full-example">Full example</a></li>
+          </ul>
+        </nav>
+
+        <div class="content">
+          <h1 id="top-heading">Authbase documentation</h1>
+          <p class="intro">
+            Authbase is a developer-first OIDC authentication server. Your app sends users to
+            Authbase to sign in, and gets back a verified identity. This guide shows you how to add
+            it to your app.
+          </p>
+
+          <div class="callout">
+            <span class="callout-label">Base URL</span>
+            <p>
+              In these docs, <code>AUTHBASE_URL</code> means the address of your Authbase server.
+              For local testing it is <code>http://localhost:5000</code>.
+            </p>
+          </div>
+
+          <section class="section">
+            <h2 id="overview">Overview</h2>
+            <p>How it works</p>
+            <ol>
+              <li>You register your app and get a client ID and a client secret.</li>
+              <li>Your app sends the user to Authbase to sign in.</li>
+              <li>Authbase sends the user back to your app with a one-time code.</li>
+              <li>Your server exchanges the code for tokens and reads the user's profile.</li>
+            </ol>
+          </section>
+
+          <section class="section">
+            <div class="step-head">
+              <span class="step-num" aria-hidden="true">1</span>
+              <h2 id="register">Register your application</h2>
+            </div>
+            <p>
+              Sign in to the Authbase admin panel and click Register application. Fill in three
+              fields:
+            </p>
+            <ul>
+              <li>
+                <strong>Application name:</strong> a label for your app. It appears in your admin
+                panel.
+              </li>
+              <li>
+                <strong>Application URL:</strong> where your app lives, for example
+                <code>https://myapp.com</code>.
+              </li>
+              <li>
+                <strong>Redirect URI:</strong> where Authbase sends users after they sign in, for
+                example <code>https://myapp.com/callback</code>. It must match exactly. Use
+                <code>https://</code>. For local testing, <code>http://localhost</code> is allowed.
+              </li>
+            </ul>
+            <p>After you register, you get two values:</p>
+            <ul>
+              <li>
+                <strong>Client ID:</strong> identifies your app. It is safe to put in links and
+                browser code.
+              </li>
+              <li><strong>Client secret:</strong> proves your server is your app.</li>
+            </ul>
+
+            <div class="callout">
+              <span class="callout-label">Shown only once</span>
+              <p>
+                The client secret is shown only once, right after registration. Copy it immediately
+                and store it as a server-side secret, for example in an environment variable. If you
+                lose it, register a new application.
+              </p>
+            </div>
+
+            <p>
+              Never put the client secret in browser code, a mobile app or a public repository.
+            </p>
+          </section>
+
+          <section class="section">
+            <div class="step-head">
+              <span class="step-num" aria-hidden="true">2</span>
+              <h2 id="login-link">Add the login link</h2>
+            </div>
+            <p>
+              Add a "Sign in with Authbase" link to your app. It sends the user to Authbase with
+              your client ID:
+            </p>
+            <div class="code-block">
+              <div class="code-head">
+                <button class="copy-btn" type="button" aria-label="Copy code">Copy</button>
+              </div>
+              <pre><code>&lt;a href="AUTHBASE_URL/o/authenticate?client_id=YOUR_CLIENT_ID"&gt;Sign in with Authbase&lt;/a&gt;</code></pre>
+            </div>
+            <p>
+              Authbase shows its own sign-in page. Users without an account can create one there.
+              After a successful sign-in, Authbase sends the user to your redirect URI.
+            </p>
+          </section>
+
+          <section class="section">
+            <div class="step-head">
+              <span class="step-num" aria-hidden="true">3</span>
+              <h2 id="callback">Handle the callback</h2>
+            </div>
+            <p>
+              Authbase sends the user to your redirect URI and adds a one-time code, for example
+              <code>https://myapp.com/callback?code=AUTHORIZATION_CODE</code>. The code is valid for
+              60 seconds and works only once. Exchange it for tokens right away, from your server:
+            </p>
+            <div class="code-block">
+              <div class="code-head">
+                <button class="copy-btn" type="button" aria-label="Copy code">Copy</button>
+              </div>
+              <pre><code>app.get("/callback", async (req, res) =&gt; {
+  const { code } = req.query;
+
+  const response = await fetch(`${AUTHBASE_URL}/o/tokeninfo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code, client_secret: process.env.CLIENT_SECRET }),
+  });
+
+  const tokens = await response.json();
+  // Use tokens.access_token in the next step.
+});</code></pre>
+            </div>
+            <p>A successful response contains:</p>
+            <div class="code-block">
+              <div class="code-head">
+                <button class="copy-btn" type="button" aria-label="Copy code">Copy</button>
+              </div>
+              <pre><code>{
+  "access_token": "eyJ...",
+  "refresh_token": "eyJ...",
+  "token_type": "Bearer",
+  "expires_in": 3600
+}</code></pre>
+            </div>
+
+            <div class="callout">
+              <span class="callout-label">Server only</span>
+              <p>
+                Make this request from your backend. Never call it from browser code, because that
+                would expose your client secret.
+              </p>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="step-head">
+              <span class="step-num" aria-hidden="true">4</span>
+              <h2 id="profile">Get the user's profile</h2>
+            </div>
+            <p>Use the access token to ask Authbase who the user is:</p>
+            <div class="code-block">
+              <div class="code-head">
+                <button class="copy-btn" type="button" aria-label="Copy code">Copy</button>
+              </div>
+              <pre><code>const userResponse = await fetch(`${AUTHBASE_URL}/o/userinfo`, {
+  headers: { Authorization: `Bearer ${tokens.access_token}` },
+});
+const user = await userResponse.json();</code></pre>
+            </div>
+            <p>The response contains the user's details:</p>
+            <div class="code-block">
+              <div class="code-head">
+                <button class="copy-btn" type="button" aria-label="Copy code">Copy</button>
+              </div>
+              <pre><code>{
+  "sub": "3eef310c-5a6b-4577-886b-7e9df318c7e7",
+  "email": "demo@gmail.com",
+  "email_verified": false,
+  "given_name": "demo",
+  "family_name": "test",
+  "name": "demo test user",
+  "picture": ""
+}</code></pre>
+            </div>
+            <p>
+              Use <code>sub</code> as the user's permanent ID in your database. It never changes.
+              The access token is valid for 1 hour (<code>expires_in</code> is in seconds).
+            </p>
+          </section>
+
+          <section class="section">
+            <h2 id="verify-tokens">Verify tokens yourself (optional)</h2>
+            <p>
+              You can also verify the access token without calling Authbase. Tokens are signed with
+              RS256. Fetch the public keys from the JWKS address and check the signature and the
+              issuer. First run: <code>npm install jose</code>
+            </p>
+            <div class="code-block">
+              <div class="code-head">
+                <button class="copy-btn" type="button" aria-label="Copy code">Copy</button>
+              </div>
+              <pre><code>import { createRemoteJWKSet, jwtVerify } from "jose";
+
+const JWKS = createRemoteJWKSet(
+  new URL(`${AUTHBASE_URL}/.well-known/jwks.json`),
+);
+
+const { payload } = await jwtVerify(accessToken, JWKS, {
+  issuer: AUTHBASE_URL,
+});
+// payload.sub, payload.email, payload.name</code></pre>
+            </div>
+            <p>
+              The token contains these claims: <code>iss</code>, <code>sub</code>,
+              <code>email</code>, <code>email_verified</code>, <code>given_name</code>,
+              <code>name</code>, <code>picture</code> (when set), <code>iat</code>,
+              <code>exp</code>.
+            </p>
+          </section>
+
+          <section class="section">
+            <h2 id="errors">Errors</h2>
+            <p>
+              Errors come back as JSON in the form <code>{ "message": "..." }</code>.
+            </p>
+            <div class="table-wrap">
+              <table class="errors-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Where</th>
+                    <th scope="col">Message</th>
+                    <th scope="col">What it means</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-label="Where">Sign-in page</td>
+                    <td data-label="Message">clientId is required</td>
+                    <td data-label="What it means">The link has no client_id.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Where">Sign-in page</td>
+                    <td data-label="Message">Application not found</td>
+                    <td data-label="What it means">
+                      The client_id does not match a registered application.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Where">Token exchange</td>
+                    <td data-label="Message">code and client_secret are required</td>
+                    <td data-label="What it means">
+                      The request body is missing one of the two values.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Where">Token exchange</td>
+                    <td data-label="Message">invalid client credientials</td>
+                    <td data-label="What it means">
+                      The client secret is wrong. (Shown exactly as the server returns it.)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Where">Token exchange</td>
+                    <td data-label="Message">invalid authorization code</td>
+                    <td data-label="What it means">
+                      The code does not exist, was already used, or belongs to another
+                      application.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Where">Token exchange</td>
+                    <td data-label="Message">Authorization code expired</td>
+                    <td data-label="What it means">
+                      More than 60 seconds passed. Ask the user to sign in again.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Where">Userinfo</td>
+                    <td data-label="Message">unauthorized</td>
+                    <td data-label="What it means">
+                      The Authorization header is missing or is not a Bearer token.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Where">Userinfo</td>
+                    <td data-label="Message">(a token message)</td>
+                    <td data-label="What it means">The access token is invalid or expired.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">
+              The token exchange answers all of its errors with HTTP status 500, so read the message
+              to tell them apart.
+            </p>
+          </section>
+
+          <section class="section">
+            <h2 id="security">Security and limits</h2>
+            <ul>
+              <li>
+                Keep the client secret on your server. Never ship it to browsers, mobile apps or
+                public repositories.
+              </li>
+              <li>Exchange the code immediately. It lasts 60 seconds and works once.</li>
+              <li>
+                Use <code>https://</code> redirect URIs in production. <code>http://localhost</code>
+                is only for local testing.
+              </li>
+              <li>Treat <code>sub</code> as the user's ID, not the email.</li>
+            </ul>
+
+            <div class="callout">
+              <span class="callout-label">Not supported yet</span>
+              <ul>
+                <li>No state parameter. Authbase does not send it back in the redirect.</li>
+                <li>No PKCE, scopes or nonce. Authorization requests only use client_id.</li>
+                <li>
+                  No id_token and no aud claim. The profile is in the access token and from
+                  userinfo.
+                </li>
+                <li>refresh_token is issued, but there is no endpoint to use it yet.</li>
+                <li>
+                  The client secret cannot be shown again or regenerated. Register a new
+                  application if you lose it.
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2 id="full-example">Full example</h2>
+            <p>
+              A complete working app in one file. Install the packages, create a .env file, and run
+              it.
+            </p>
+            <div class="code-block">
+              <div class="code-head">
+                <button class="copy-btn" type="button" aria-label="Copy code">Copy</button>
+              </div>
+              <pre><code>npm install express dotenv</code></pre>
+            </div>
+            <p>Note: add <code>"type": "module"</code> to your <code>package.json</code>.</p>
+            <div class="code-block">
+              <div class="code-head">
+                <button class="copy-btn" type="button" aria-label="Copy code">Copy</button>
+              </div>
+              <pre><code>AUTHBASE_URL=http://localhost:5000
+CLIENT_ID=your-client-id
+CLIENT_SECRET=your-client-secret
+PORT=3000</code></pre>
+            </div>
+            <div class="code-block">
+              <div class="code-head">
+                <button class="copy-btn" type="button" aria-label="Copy code">Copy</button>
+              </div>
+              <pre><code>import express from "express";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const app = express();
+const { AUTHBASE_URL, CLIENT_ID, CLIENT_SECRET, PORT = 3000 } = process.env;
+
+const escapeHtml = (text) =&gt;
+  String(text).replace(/[&amp;&lt;&gt;"']/g, (c) =&gt; `&amp;#${c.charCodeAt(0)};`);
+
+app.get("/", (req, res) =&gt; {
+  res.send(`&lt;a href="${AUTHBASE_URL}/o/authenticate?client_id=${CLIENT_ID}"&gt;Sign in with Authbase&lt;/a&gt;`);
+});
+
+app.get("/callback", async (req, res) =&gt; {
+  const { code } = req.query;
+  if (!code) return res.status(400).send("Authorization code is missing.");
+
+  const tokenResponse = await fetch(`${AUTHBASE_URL}/o/tokeninfo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code, client_secret: CLIENT_SECRET }),
+  });
+  const tokens = await tokenResponse.json();
+  if (!tokenResponse.ok) return res.status(tokenResponse.status).json(tokens);
+
+  const userResponse = await fetch(`${AUTHBASE_URL}/o/userinfo`, {
+    headers: { Authorization: `Bearer ${tokens.access_token}` },
+  });
+  const user = await userResponse.json();
+
+  res.send(`&lt;h1&gt;Welcome, ${escapeHtml(user.name)}!&lt;/h1&gt;&lt;p&gt;${escapeHtml(user.email)}&lt;/p&gt;`);
+});
+
+app.listen(PORT, () =&gt; console.log(`Running at http://localhost:${PORT}`));</code></pre>
+            </div>
+            <p>Register this app with the redirect URI <code>http://localhost:3000/callback</code>.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div class="sr-only" id="copy-status" aria-live="polite"></div>
+    <script src="./docs.js"></script>
+  </body>
+</html>
