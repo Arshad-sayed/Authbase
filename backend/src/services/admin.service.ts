@@ -1,6 +1,7 @@
 import { db } from "../db/index.js";
 import { applicationsTable } from "../db/schema.js";
 import crypto from "node:crypto";
+import { desc, eq } from "drizzle-orm";
 
 export async function registerApplicationService(
   ownerId: string,
@@ -29,4 +30,18 @@ export async function registerApplicationService(
     clientId,
     clientSecret,
   };
+}
+
+export async function listApplicationsService(ownerId: string) {
+  return db
+    .select({
+      displayName: applicationsTable.displayName,
+      applicationUrl: applicationsTable.applicationUrl,
+      redirectUri: applicationsTable.redirectUri,
+      clientId: applicationsTable.clientId,
+      createdAt: applicationsTable.createdAt,
+    })
+    .from(applicationsTable)
+    .where(eq(applicationsTable.ownerId, ownerId))
+    .orderBy(desc(applicationsTable.createdAt));
 }

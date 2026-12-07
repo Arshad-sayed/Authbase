@@ -6,6 +6,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const FADE_MS = 150;
   const LOADING_DEMO_MS = 1500;
 
+  const clientId = new URLSearchParams(window.location.search).get("client_id");
+  const signInHref = clientId
+    ? `/o/authenticate?client_id=${encodeURIComponent(clientId)}`
+    : "/signin.html";
+
+  const signInLink = document.querySelector('a[href="./signin.html"]');
+  if (signInLink) {
+    signInLink.href = signInHref;
+  }
+
   const form = document.getElementById("signup-form");
   const submitBtn = document.getElementById("register-btn");
   const loaderSlot = document.getElementById("register-loader");
@@ -521,6 +531,9 @@ document.addEventListener("DOMContentLoaded", () => {
         "Account created.",
         "You can now sign in.",
       );
+      setTimeout(() => {
+        window.location.href = signInHref;
+      }, 1500);
     } catch (error) {
       showPopup(
         "error",

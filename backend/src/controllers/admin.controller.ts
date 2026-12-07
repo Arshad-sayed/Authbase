@@ -5,9 +5,10 @@ import {
   developerSignInService,
   developerRefreshService,
 } from "../services/auth.service.js";
-import { registerApplicationService } from "../services/admin.service.js";
-import { access } from "node:fs";
-import { emitWarning } from "node:process";
+import {
+  registerApplicationService,
+  listApplicationsService,
+} from "../services/admin.service.js";
 
 export const getAdminPage = async (req: Request, res: Response) => {
   return res.sendFile(path.resolve("frontend/admin.html"));
@@ -83,6 +84,17 @@ export const developerRefresh = async (req: Request, res: Response) => {
     return res.status(401).json({
       message:
         error instanceof Error ? error.message : "unable to refresh token",
+    });
+  }
+};
+
+export const listApplications = async (req: Request, res: Response) => {
+  try {
+    const applications = await listApplicationsService(res.locals.userId);
+    return res.status(200).json({ applications });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Unable to load applications",
     });
   }
 };

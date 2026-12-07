@@ -2,6 +2,12 @@ const BACKEND_URL = "http://localhost:5000";
 
 document.addEventListener("DOMContentLoaded", () => {
   const clientId = new URLSearchParams(window.location.search).get("client_id");
+  if (clientId) {
+    const signUpLink = document.querySelector('a[href="/signup.html"]');
+    if (signUpLink) {
+      signUpLink.href = `/signup.html?client_id=${encodeURIComponent(clientId)}`;
+    }
+  }
   const isOidcFlow = Boolean(clientId);
   const POPUP_THEME = { bg: "#0E1A24", tagBg: "#00B4F0", tagText: "#05080B" };
   const AUTO_HIDE_MS = 5000;

@@ -1,9 +1,8 @@
 "use strict";
 
-// Placeholder, replace when wired to the backend.
-const ISSUER_URL = "https://auth.authbase.dev";
 const BACKEND_URL = "http://localhost:5000";
 let accessToken = null;
+let issuerUrl = BACKEND_URL;
 
 async function requireDeveloper() {
   try {
@@ -24,27 +23,43 @@ async function requireDeveloper() {
   }
 }
 
-// Sample data only. No backend request is made from this page.
-const SAMPLE_APPS = [
-  {
-    name: "Notes Tracker",
-    appUrl: "https://notestracker.app",
-    redirectUri: "https://notestracker.app/callback",
-    clientId: "ab_client_7f3a9c21d84e",
-    clientSecret: "ab_secret_9c2f7e41b8a6d305f1c9",
-  },
-  {
-    name: "Team Portal",
-    appUrl: "https://portal.acme.dev",
-    redirectUri: "https://portal.acme.dev/auth/callback",
-    clientId: "ab_client_2b91e07c5a63",
-    clientSecret: "ab_secret_4a8d1f63c9e2b750a6d4",
-  },
-];
+async function fetchApplications() {
+  const response = await fetch(`${BACKEND_URL}/admin/applications`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
 
-// TODO: replace with the real API call later.
-async function getApplications() {
-  return SAMPLE_APPS;
+  if (response.status === 401) {
+    window.location.replace("signin.html");
+    throw new Error("Unauthorized");
+  }
+
+  if (!response.ok) {
+    throw new Error("Failed to load applications");
+  }
+
+  const data = await response.json();
+  return (data.applications || []).map((item) => ({
+    name: item.displayName,
+    appUrl: item.applicationUrl,
+    redirectUri: item.redirectUri,
+    clientId: item.clientId,
+    createdAt: item.createdAt,
+  }));
+}
+
+async function loadIssuer() {
+  try {
+    const response = await fetch(
+      `${BACKEND_URL}/.well-known/openid-configuration`,
+    );
+    if (!response.ok) {
+      return BACKEND_URL;
+    }
+    const data = await response.json();
+    return data.issuer || BACKEND_URL;
+  } catch (error) {
+    return BACKEND_URL;
+  }
 }
 
 const MASKED_SECRET = "\u2022".repeat(22);
@@ -244,7 +259,7 @@ function createCredential(labelText, valueText, labelId, createButtons) {
   return { credential, value };
 }
 
-function createAppCard(app, index) {
+function createAppCard(app, index, clientSecret) {
   const card = document.createElement("section");
   const titleId = `app-title-${index}`;
   card.className = "app-card";
@@ -276,28 +291,38 @@ function createAppCard(app, index) {
     () => [createCopyButton(app, "clientId", () => app.clientId)],
   );
 
-  const clientSecret = createCredential(
-    "Client secret",
-    MASKED_SECRET,
-    `client-secret-label-${index}`,
-    (valueBox) => [
-      createSecretToggle(app, valueBox, app.clientSecret),
-      createCopyButton(app, "clientSecret", () => app.clientSecret),
-    ],
-  );
+  credentials.append(clientId.credential);
+
+  if (clientSecret) {
+    const clientSecretField = createCredential(
+      "Client secret",
+      MASKED_SECRET,
+      `client-secret-label-${index}`,
+      (valueBox) => [
+        createSecretToggle(app, valueBox, clientSecret),
+        createCopyButton(app, "clientSecret", () => clientSecret),
+      ],
+    );
+
+    const secretNote = document.createElement("p");
+    secretNote.className = "field-label";
+    secretNote.textContent =
+      "Copy your client secret now. It is shown only once.";
+
+    const secretWrapper = document.createElement("div");
+    secretWrapper.append(clientSecretField.credential, secretNote);
+
+    credentials.append(secretWrapper);
+  }
 
   const issuer = createCredential(
     "Issuer URL",
-    ISSUER_URL,
+    issuerUrl,
     `issuer-label-${index}`,
-    () => [createCopyButton(app, "issuer", () => ISSUER_URL)],
+    () => [createCopyButton(app, "issuer", () => issuerUrl)],
   );
 
-  credentials.append(
-    clientId.credential,
-    clientSecret.credential,
-    issuer.credential,
-  );
+  credentials.append(issuer.credential);
 
   card.append(title, infoStack, divider, credentials);
   return card;
@@ -309,20 +334,51 @@ function createEmptyState() {
 
   const message = document.createElement("p");
   message.className = "empty-text";
-  message.textContent = "No applications yet";
+  message.textContent = "No application registered";
 
   card.append(message, createRegisterLink());
   return card;
 }
 
-async function init() {
-  if (!(await requireDeveloper())) {
-    window.location.replace("signin.html");
-    return;
+function createErrorState() {
+  const card = document.createElement("section");
+  card.className = "app-card";
+
+  const message = document.createElement("p");
+  message.className = "empty-text";
+  message.textContent = "Unable to load applications. Please refresh the page.";
+
+  card.append(message);
+  return card;
+}
+
+async function renderApplications() {
+  const grid = document.getElementById("apps-grid");
+
+  const loading = document.createElement("p");
+  loading.className = "empty-text";
+  loading.textContent = "Loading applications…";
+  grid.replaceChildren(loading);
+
+  let newApp = null;
+  try {
+    const raw = sessionStorage.getItem("ab_new_app");
+    sessionStorage.removeItem("ab_new_app");
+    newApp = raw ? JSON.parse(raw) : null;
+  } catch (error) {
+    newApp = null;
   }
 
-  const grid = document.getElementById("apps-grid");
-  const applications = (await getApplications()) || [];
+  let applications;
+  try {
+    [applications, issuerUrl] = await Promise.all([
+      fetchApplications(),
+      loadIssuer(),
+    ]);
+  } catch (error) {
+    grid.replaceChildren(createErrorState());
+    return;
+  }
 
   grid.replaceChildren();
 
@@ -332,8 +388,27 @@ async function init() {
   }
 
   applications.forEach((app, index) => {
-    grid.append(createAppCard(app, index));
+    const clientSecret =
+      newApp && app.clientId === newApp.clientId
+        ? newApp.clientSecret
+        : undefined;
+    grid.append(createAppCard(app, index, clientSecret));
   });
 }
+
+async function init() {
+  if (!(await requireDeveloper())) {
+    window.location.replace("signin.html");
+    return;
+  }
+
+  await renderApplications();
+}
+
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    renderApplications();
+  }
+});
 
 init();
