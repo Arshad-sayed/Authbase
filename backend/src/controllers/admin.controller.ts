@@ -52,6 +52,7 @@ export const developerSignIn = async (req: Request, res: Response) => {
     res.cookie("developer_refresh_token", tokens.refresh_token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
+      sameSite: "none",
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: "/admin",
     });
